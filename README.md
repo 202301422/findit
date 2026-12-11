@@ -18,6 +18,10 @@ A secure, searchable, real-time, and AI-powered platform for
 ![Socket.IO](https://img.shields.io/badge/Socket.IO-Real--Time-010101?style=flat-square&logo=socket.io&logoColor=white)
 ![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-v4-38B2AC?style=flat-square&logo=tailwind-css&logoColor=white)
 
+<br>
+
+[![Live Demo](https://img.shields.io/badge/Live_Demo-Visit_FindIt-000000?style=for-the-badge&logo=vercel&logoColor=white)](https://findit-zce3.vercel.app/)
+
 </div>
 
 ---
