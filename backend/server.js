@@ -164,28 +164,28 @@ app.use("/api/notifications", userNotificationRoutes);
 app.use("/api/assistant", assistantRoutes);
 
 app.get("/", (req, res) => {
-    res.send("FindIt API Running");
+  res.send("FindIt API Running");
 });
 
 // ─── Global error handler ────────────────────────────────────────────────────
 app.use((err, req, res, next) => {
-    let statusCode = err.statusCode || 500;
-    let message = err.message || "Internal Server Error";
-    
-    if (err.name === "MulterError" || err.message.includes("MulterError") || err.message.includes("limit") || err.message.includes("Unsupported file type") || err.message.includes("Invalid file extension")) {
-        statusCode = 400;
-        message = err.message;
-    }
-    
-    console.error(`[ERROR] ${req.method} ${req.url} - Status ${statusCode}:`, err);
-    
-    res.status(statusCode).json({
-        success: false,
-        statusCode,
-        message,
-        errors: err.errors || [],
-        stack: process.env.NODE_ENV === "development" ? err.stack : undefined
-    });
+  let statusCode = err.statusCode || 500;
+  let message = err.message || "Internal Server Error";
+
+  if (err.name === "MulterError" || err.message.includes("MulterError") || err.message.includes("limit") || err.message.includes("Unsupported file type") || err.message.includes("Invalid file extension")) {
+    statusCode = 400;
+    message = err.message;
+  }
+
+  console.error(`[ERROR] ${req.method} ${req.url} - Status ${statusCode}:`, err);
+
+  res.status(statusCode).json({
+    success: false,
+    statusCode,
+    message,
+    errors: err.errors || [],
+    stack: process.env.NODE_ENV === "development" ? err.stack : undefined
+  });
 });
 
 // ─── Start ───────────────────────────────────────────────────────────────────
@@ -200,3 +200,5 @@ connectDB()
   .catch((err) => {
     console.error("Database connection failed:", err);
   });
+
+module.exports = app;
