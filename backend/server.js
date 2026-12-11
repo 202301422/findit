@@ -1,5 +1,4 @@
-import dotenv from "dotenv";
-dotenv.config();
+import "dotenv/config";
 
 import http from "node:http";
 import express from "express";
@@ -141,6 +140,7 @@ io.on("connection", (socket) => {
 });
 
 // ─── Express middleware ───────────────────────────────────────────────────────
+app.set("trust proxy", 1);
 app.use(helmet());
 app.use(cors({
   origin: allowedOrigins,
@@ -149,6 +149,16 @@ app.use(cors({
 app.use(generalApiRateLimiter);
 app.use(express.json({ limit: process.env.JSON_BODY_LIMIT || "10mb" }));
 app.use(express.urlencoded({ extended: true, limit: process.env.URLENCODED_BODY_LIMIT || "10mb" }));
+
+// Ensure MongoDB is connected before handling API requests on serverless cold starts
+app.use("/api", async (_req, _res, next) => {
+  try {
+    await connectDB();
+    next();
+  } catch (err) {
+    next(err);
+  }
+});
 
 // ─── Routes ──────────────────────────────────────────────────────────────────
 app.use("/api/auth", authRoutes);
@@ -191,14 +201,17 @@ app.use((err, req, res, next) => {
 // ─── Start ───────────────────────────────────────────────────────────────────
 const PORT = process.env.PORT || 5000;
 
-connectDB()
-  .then(() => {
-    httpServer.listen(PORT, () => {
-      console.log(`Server running on port ${PORT}`);
+if (!process.env.VERCEL) {
+  connectDB()
+    .then(() => {
+      httpServer.listen(PORT, () => {
+        console.log(`Server running on port ${PORT}`);
+      });
+    })
+    .catch((err) => {
+      console.error("Database connection failed:", err);
+      process.exit(1);
     });
-  })
-  .catch((err) => {
-    console.error("Database connection failed:", err);
-  });
+}
 
-module.exports = app;
+export default app;
