@@ -1,8 +1,9 @@
 import axios from 'axios';
+import { API_BASE_URL } from './apiConfig';
 import { disconnectSocket, setSocketAuthToken } from './socketClient';
 
 const api = axios.create({
-  baseURL: import.meta.env.VITE_API_URL || 'http://localhost:5000/api',
+  baseURL: API_BASE_URL,
   withCredentials: true,
 });
 
@@ -44,9 +45,13 @@ const refreshAccessToken = async () => {
   return refreshAccessTokenPromise;
 };
 
-// Request interceptor to add the auth token header to every request
+// Request interceptor to add the auth token header and normalize request paths
 api.interceptors.request.use(
   (config) => {
+    if (config.url && !/^https?:\/\//i.test(config.url)) {
+      config.url = `/${config.url.replace(/^\/+/, '')}`;
+    }
+
     const accessToken = localStorage.getItem('accessToken');
     if (accessToken && config.headers) {
       config.headers['Authorization'] = `Bearer ${accessToken}`;
